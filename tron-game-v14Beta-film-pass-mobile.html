@@ -233,6 +233,66 @@ body.title-active #gameCanvas{
   text-transform:uppercase;
   text-shadow:0 0 10px rgba(74,204,255,0.12);
 }
+.leaderboard-panel{
+  position:relative;z-index:1;
+  width:min(660px,100%);
+  margin-top:14px;
+  padding:14px 16px 12px;
+  border:1px solid rgba(92,208,245,0.52);
+  background:linear-gradient(180deg,rgba(8,24,42,0.88),rgba(2,10,22,0.94));
+  box-shadow:
+    inset 0 1px 0 rgba(220,248,255,0.14),
+    inset 0 0 18px rgba(50,150,190,0.08),
+    0 0 18px rgba(70,210,255,0.08);
+}
+.leaderboard-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(74,164,206,0.3);
+}
+.leaderboard-title{
+  font-size:9px;letter-spacing:4px;color:#a8e8fb;text-transform:uppercase;
+  text-shadow:0 0 10px rgba(80,220,255,0.16);
+}
+.leaderboard-sub{
+  font-size:8px;letter-spacing:2px;color:#68b7d7;text-transform:uppercase;
+}
+.leaderboard-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.lb-stat{
+  padding:8px 10px;
+  border:1px solid rgba(64,138,176,0.38);
+  background:linear-gradient(180deg,rgba(10,28,46,0.72),rgba(3,12,24,0.92));
+}
+.lb-label{
+  font-size:7px;letter-spacing:3px;color:#72bfdc;text-transform:uppercase;
+}
+.lb-value{
+  margin-top:4px;
+  font-family:'Orbitron',sans-serif;
+  font-size:20px;font-weight:700;letter-spacing:1px;
+  color:#e8fbff;text-shadow:0 0 12px rgba(100,228,255,0.18);
+}
+.leaderboard-detail{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:10px;
+  margin-top:10px;
+}
+.lb-card{
+  padding:10px 12px;
+  border:1px solid rgba(64,138,176,0.32);
+  background:linear-gradient(180deg,rgba(8,24,40,0.7),rgba(2,10,20,0.9));
+}
+.lb-line{
+  font-size:10px;letter-spacing:1.2px;line-height:1.6;color:#d7f7ff;
+}
+.lb-line + .lb-line{margin-top:2px}
+.lb-muted{
+  color:#77bfd8;
+}
 @keyframes titlePulse{0%,100%{text-shadow:0 0 12px var(--blue),0 0 34px var(--blue2),0 0 78px rgba(70,222,255,0.84)}50%{text-shadow:0 0 18px var(--blue),0 0 52px var(--blue2),0 0 104px rgba(124,241,255,1),0 0 162px rgba(40,170,228,0.62)}}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 @keyframes flkr{0%{opacity:1}50%{opacity:.9}100%{opacity:1}}
@@ -526,6 +586,8 @@ body.post-round-active #mobileMenu{display:grid}
   #splash-tron{font-size:38px;letter-spacing:10px}
   #splash-subtitle{font-size:9px;letter-spacing:5px}
   #splash-prompt{font-size:10px;letter-spacing:3px;text-align:center}
+  .leaderboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .leaderboard-detail{grid-template-columns:1fr}
   #msgBox{padding-top:12px}
   #msgPanel{min-width:0;max-width:74%;padding:12px 14px 10px}
   #msgMain{font-size:20px;letter-spacing:4px}
@@ -535,6 +597,9 @@ body.post-round-active #mobileMenu{display:grid}
   #header{flex-direction:column}
   #touchControls{gap:8px}
   .touch-btn{min-height:80px;font-size:14px;letter-spacing:2px}
+  .leaderboard-panel{padding:12px 10px 10px}
+  .lb-value{font-size:17px}
+  .lb-line{font-size:9px}
   .cor{width:14px;height:14px}
 }
 </style>
@@ -606,6 +671,40 @@ body.post-round-active #mobileMenu{display:grid}
       </div>
     </div>
     <div class="setup-note">Touch buttons for Left, Boost, and Right stay below the arena during play. Play Again and Menu appear only after each round ends.</div>
+    <div class="leaderboard-panel" id="leaderboardPanel">
+      <div class="leaderboard-head">
+        <div class="leaderboard-title">Persistent Scoreboard</div>
+        <div class="leaderboard-sub" id="lbCurrentMode">Solo / Hard</div>
+      </div>
+      <div class="leaderboard-grid">
+        <div class="lb-stat">
+          <div class="lb-label">Score</div>
+          <div class="lb-value" id="lbScore">0</div>
+        </div>
+        <div class="lb-stat">
+          <div class="lb-label">Wins</div>
+          <div class="lb-value" id="lbWins">0</div>
+        </div>
+        <div class="lb-stat">
+          <div class="lb-label">Best Streak</div>
+          <div class="lb-value" id="lbBestStreak">0</div>
+        </div>
+        <div class="lb-stat">
+          <div class="lb-label">Rounds</div>
+          <div class="lb-value" id="lbRounds">0</div>
+        </div>
+      </div>
+      <div class="leaderboard-detail">
+        <div class="lb-card">
+          <div class="lb-line" id="lbModeRecord">Current mode record: 0W / 0L / 0D</div>
+          <div class="lb-line lb-muted" id="lbBestTime">Best win time: --</div>
+        </div>
+        <div class="lb-card">
+          <div class="lb-line" id="lbLastResult">Last result: --</div>
+          <div class="lb-line lb-muted" id="lbStreak">Current streak: 0</div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -683,6 +782,15 @@ const rscEl    = document.getElementById('rsc');
 const mcpLabelEl = document.querySelector('#boostBlockRed .boost-cycle-label');
 const statMetaEl = document.getElementById('statMeta');
 const debugTxtEl = document.getElementById('debugTxt');
+const lbCurrentModeEl = document.getElementById('lbCurrentMode');
+const lbScoreEl = document.getElementById('lbScore');
+const lbWinsEl = document.getElementById('lbWins');
+const lbBestStreakEl = document.getElementById('lbBestStreak');
+const lbRoundsEl = document.getElementById('lbRounds');
+const lbModeRecordEl = document.getElementById('lbModeRecord');
+const lbBestTimeEl = document.getElementById('lbBestTime');
+const lbLastResultEl = document.getElementById('lbLastResult');
+const lbStreakEl = document.getElementById('lbStreak');
 
 const G  = 10;
 const GW = canvas.width  / G;   // 82
@@ -707,6 +815,9 @@ let blueFrame = 0, redFrame = 0;
 let debugVisible = false;
 let roundEnded = false;
 let touchInvertVertical = false;
+let roundStartTime = 0;
+let roundResultRecorded = false;
+const LEADERBOARD_STORAGE_KEY = 'tronLeaderboardV1';
 const TOUCH_MODE_STORAGE_KEY = 'tron-touch-invert-vertical';
 try{
   touchInvertVertical = window.localStorage.getItem(TOUCH_MODE_STORAGE_KEY) === '1';
@@ -723,6 +834,146 @@ const TRAIL_GLOW_ALPHA = MOBILE_EFFECTS ? 0.18 : 0.24;
 const TRAIL_GLOW_BLUR = MOBILE_EFFECTS ? 4 * SHADOW_SCALE : 7 * SHADOW_SCALE;
 const TRAIL_CORE_BLUR = MOBILE_EFFECTS ? 5 * SHADOW_SCALE : 10 * SHADOW_SCALE;
 const liveTrailLayer = createTrailLayer();
+let leaderboard = null;
+
+function formatDifficultyLabel(diff){
+  return diff ? diff.charAt(0).toUpperCase() + diff.slice(1) : '--';
+}
+function formatModeLabel(mode){
+  return mode === 'duo' ? '2 MCP' : '1 MCP';
+}
+function formatDuration(ms){
+  if(ms == null) return '--';
+  const totalSeconds = ms / 1000;
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds - mins * 60;
+  return `${mins}:${secs.toFixed(1).padStart(4,'0')}`;
+}
+function createStatBucket(){
+  return { wins:0, losses:0, draws:0, bestWinMs:null, rounds:0 };
+}
+function createDefaultLeaderboard(){
+  return {
+    version: 1,
+    playerName: 'PLAYER',
+    totals: {
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+      weightedScore: 0,
+      roundsPlayed: 0
+    },
+    modes: {
+      solo: {
+        easy: createStatBucket(),
+        medium: createStatBucket(),
+        hard: createStatBucket(),
+        impossible: createStatBucket()
+      },
+      duo: {
+        easy: createStatBucket(),
+        medium: createStatBucket(),
+        hard: createStatBucket(),
+        impossible: createStatBucket()
+      }
+    },
+    history: {
+      lastResult: null,
+      lastMode: null,
+      lastDifficulty: null,
+      lastRoundMs: null
+    }
+  };
+}
+function normalizeLeaderboard(data){
+  const base = createDefaultLeaderboard();
+  if(!data || typeof data !== 'object') return base;
+  if(data.totals && typeof data.totals === 'object') Object.assign(base.totals, data.totals);
+  if(data.history && typeof data.history === 'object') Object.assign(base.history, data.history);
+  for(const mode of ['solo','duo']){
+    if(!data.modes || !data.modes[mode]) continue;
+    for(const diff of ['easy','medium','hard','impossible']){
+      if(data.modes[mode][diff] && typeof data.modes[mode][diff] === 'object'){
+        Object.assign(base.modes[mode][diff], data.modes[mode][diff]);
+      }
+    }
+  }
+  return base;
+}
+function loadLeaderboard(){
+  try{
+    const raw = window.localStorage.getItem(LEADERBOARD_STORAGE_KEY);
+    if(!raw) return createDefaultLeaderboard();
+    return normalizeLeaderboard(JSON.parse(raw));
+  }catch(e){
+    return createDefaultLeaderboard();
+  }
+}
+function saveLeaderboard(){
+  try{
+    window.localStorage.setItem(LEADERBOARD_STORAGE_KEY, JSON.stringify(leaderboard));
+  }catch(e){}
+}
+function getRoundWeight(mode, difficulty){
+  const base = difficulty === 'impossible' ? 8 : difficulty === 'hard' ? 4 : difficulty === 'medium' ? 2 : 1;
+  return mode === 'duo' ? Math.ceil(base * 1.5) : base;
+}
+function renderLeaderboard(){
+  if(!leaderboard) leaderboard = createDefaultLeaderboard();
+  const totals = leaderboard.totals;
+  const modeStats = leaderboard.modes[gameMode][aiDiff];
+  if(lbCurrentModeEl) lbCurrentModeEl.textContent = `${formatModeLabel(gameMode)} / ${formatDifficultyLabel(aiDiff)}`;
+  if(lbScoreEl) lbScoreEl.textContent = String(totals.weightedScore);
+  if(lbWinsEl) lbWinsEl.textContent = String(totals.wins);
+  if(lbBestStreakEl) lbBestStreakEl.textContent = String(totals.bestStreak);
+  if(lbRoundsEl) lbRoundsEl.textContent = String(totals.roundsPlayed);
+  if(lbModeRecordEl) lbModeRecordEl.textContent = `Current mode record: ${modeStats.wins}W / ${modeStats.losses}L / ${modeStats.draws}D`;
+  if(lbBestTimeEl) lbBestTimeEl.textContent = `Best win time: ${formatDuration(modeStats.bestWinMs)}`;
+  const lastResult = leaderboard.history.lastResult
+    ? `${leaderboard.history.lastResult.toUpperCase()} · ${formatModeLabel(leaderboard.history.lastMode)} · ${formatDifficultyLabel(leaderboard.history.lastDifficulty)}`
+    : '--';
+  if(lbLastResultEl) lbLastResultEl.textContent = `Last result: ${lastResult}`;
+  if(lbStreakEl) lbStreakEl.textContent = `Current streak: ${totals.currentStreak}`;
+}
+function recordRoundResult(winner){
+  if(roundResultRecorded) return;
+  if(!leaderboard) leaderboard = loadLeaderboard();
+  const totals = leaderboard.totals;
+  const bucket = leaderboard.modes[gameMode][aiDiff];
+  const durationMs = roundStartTime ? Math.max(0, performance.now() - roundStartTime) : null;
+
+  totals.roundsPlayed++;
+  bucket.rounds++;
+  leaderboard.history.lastMode = gameMode;
+  leaderboard.history.lastDifficulty = aiDiff;
+  leaderboard.history.lastRoundMs = durationMs;
+
+  if(winner === 'blue'){
+    totals.wins++;
+    totals.currentStreak++;
+    totals.bestStreak = Math.max(totals.bestStreak, totals.currentStreak);
+    totals.weightedScore += getRoundWeight(gameMode, aiDiff);
+    bucket.wins++;
+    if(bucket.bestWinMs == null || (durationMs != null && durationMs < bucket.bestWinMs)) bucket.bestWinMs = durationMs;
+    leaderboard.history.lastResult = 'win';
+  } else if(winner === 'mcp'){
+    totals.losses++;
+    totals.currentStreak = 0;
+    bucket.losses++;
+    leaderboard.history.lastResult = 'loss';
+  } else {
+    totals.draws++;
+    totals.currentStreak = 0;
+    bucket.draws++;
+    leaderboard.history.lastResult = 'draw';
+  }
+
+  roundResultRecorded = true;
+  saveLeaderboard();
+  renderLeaderboard();
+}
 
 function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
 function createTrailLayer(){
@@ -2719,6 +2970,8 @@ function returnToTitle(statusTop, statusBottom, metaText){
   derezzSkippable = false;
   pendingWinner = null;
   roundEnded = false;
+  roundStartTime = 0;
+  roundResultRecorded = false;
   particles.length = 0;
   wallBreaches.length = 0;
   board.fill(0);
@@ -2733,6 +2986,7 @@ function returnToTitle(statusTop, statusBottom, metaText){
   setStatusMeta(metaText || 'Only boost and grid status remain visible during play.');
   blue = null; red = null; red2 = null; ai = null; ai2 = null;
   drawGrid();
+  renderLeaderboard();
   updateMobileMenu();
 }
 
@@ -2810,6 +3064,7 @@ function endGame(winner){
 function _showEndScreen(winner){
   setTitleScreenVisible(false);
   roundEnded = true;
+  recordRoundResult(winner);
   if(winner === 'blue'){
     blueScore++; bscEl.textContent = blueScore;
     showMsg('WINNER: USER', 'bc', 'MCP DEREZZED - TAP PLAY AGAIN OR MENU BELOW');
@@ -2838,6 +3093,7 @@ function initGame(){
   derezzSkippable = false;
   pendingWinner = null;
   roundEnded = false;
+  roundResultRecorded = false;
   timeScale = 1.0;
   const midRow = Math.floor(GH / 2);
   const userStartCol = 11;
@@ -2867,6 +3123,7 @@ function initGame(){
   }) : null;
 
   running=true; frame=0; blueFrame=0; redFrame=0; red2Frame=0;
+  roundStartTime = performance.now();
   launchAt = performance.now() + LAUNCH_COUNTDOWN_MS;
   setTitleScreenVisible(false);
   if(splashPromptEl) splashPromptEl.textContent = '> Press Space Or Engage To Begin The Duel';
@@ -3043,6 +3300,7 @@ document.querySelectorAll('#dbox .db').forEach(b=>{
       setStatus(`DIFFICULTY: ${difficultyLabel}`, 'PRESS ENGAGE TO START THE NEXT ROUND');
       setStatusMeta('Only boost and grid status stay visible during play.');
     }
+    renderLeaderboard();
   });
 });
 
@@ -3056,6 +3314,7 @@ document.querySelectorAll('#modeBox .db').forEach(b=>{
       (gameMode==='duo') ? 'TWO ENEMIES - SHAPE THE GRID EARLY' : 'ONE ENEMY - FORCE IT INTO A WALL'
     );
     setStatusMeta('Only boost and grid status stay visible during play.');
+    renderLeaderboard();
   });
 });
 
@@ -3082,6 +3341,8 @@ bindTouchButton(boostBtn, triggerBlueBoost);
 engageBtn.addEventListener('click', handleMobilePrimaryAction);
 titleBtn.addEventListener('click', handleTitleAction);
 applyTouchModeSelection();
+leaderboard = loadLeaderboard();
+renderLeaderboard();
 updateMobileMenu();
 
 // -- Initial grid render ---------------------------------------
